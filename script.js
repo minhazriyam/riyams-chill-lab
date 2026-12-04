@@ -1,0 +1,24 @@
+const LABS=[
+ {id:'sound',name:'Sound & Waves',category:'waves',icon:'〰',tag:'WAVES & SOUND',desc:'From particle vibrations to echo challenges and hearing superpowers.',href:'labs/sound-waves.html',art:'sound',topics:'sound waves longitudinal transverse echo hearing frequency speed'},
+ {id:'thermal',name:'Thermal Physics',category:'thermal',icon:'♨',tag:'HEAT & ENERGY',desc:'Heat transfer, temperature, particles, changes of state and workbook practice.',href:'labs/thermal-physics.html',art:'thermal',topics:'heat thermal temperature conduction convection radiation particles workbook'},
+ {id:'moments',name:'Moments & Equilibrium',category:'forces',icon:'⚖',tag:'FORCES & MOMENTS',desc:'Balance a seesaw, explore turning effects and solve moment missions.',href:'labs/moments.html',art:'moments',topics:'moment equilibrium seesaw balance force turning effect'},
+ {id:'rotation',name:'Clockwise & Anticlockwise',category:'forces',icon:'↻',tag:'TURNING DIRECTION',desc:'Visualise clockwise and anticlockwise motion, steering and everyday examples.',href:'labs/clockwise-anticlockwise.html',art:'rotation',topics:'clockwise anticlockwise rotation steering turn direction'}
+];
+const iconArrow='<span class="card-arrow">↗</span>';
+function labCard(l){return `<a class="lab-card" href="${l.href}" target="_blank" rel="noopener" aria-label="Open ${l.name} lab in a new tab"><div class="lab-art ${l.art}"><span class="lab-art-icon">${l.icon}</span><span class="art-small">RIYAM'S CHILL LAB</span></div><div class="lab-card-body"><span class="lab-tag">${l.tag}</span><h3>${l.name}</h3><p>${l.desc}</p><div class="lab-card-foot"><span>Launch experiment</span>${iconArrow}</div></div></a>`}
+document.getElementById('featured-labs').innerHTML=LABS.map(labCard).join('');
+let filter='all';let query='';
+function renderLabs(){const list=LABS.filter(x=>(filter==='all'||x.category===filter)&&((x.name+' '+x.desc+' '+x.topics).toLowerCase().includes(query)));document.getElementById('lab-grid').innerHTML=list.map(labCard).join('');document.getElementById('no-results').hidden=list.length>0;}
+renderLabs();
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(v=>v.classList.toggle('active',v===b));renderLabs()}));
+document.getElementById('lab-search').addEventListener('input',e=>{query=e.target.value.toLowerCase().trim();renderLabs()});
+const routes=['home','labs','resources','exam','about'];
+function router(){const r=location.hash.slice(1).split('?')[0];const page=routes.includes(r)?r:'home';document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+page));document.querySelectorAll('.nav a').forEach(a=>{let active=a.dataset.route===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.getElementById('nav').classList.remove('open');document.getElementById('menu-toggle').setAttribute('aria-expanded','false');document.title=(page==='home'?'Physics for the Curious':page[0].toUpperCase()+page.slice(1))+' | Riyam’s Chill Lab';window.scrollTo({top:0,behavior:'instant'});}
+addEventListener('hashchange',router);router();
+document.getElementById('menu-toggle').addEventListener('click',()=>{const nav=document.getElementById('nav');const open=nav.classList.toggle('open');document.getElementById('menu-toggle').setAttribute('aria-expanded',String(open))});
+const overlay=document.getElementById('search-overlay'),globalInput=document.getElementById('global-search'),results=document.getElementById('search-results');
+function showSearch(){overlay.hidden=false;globalInput.value='';searchResults('');globalInput.focus();document.body.classList.add('dialog-open')}
+function closeSearch(){overlay.hidden=true;document.body.classList.remove('dialog-open')}
+function searchResults(s){const matches=LABS.filter(l=>(l.name+' '+l.desc+' '+l.topics).toLowerCase().includes(s.toLowerCase().trim()));results.innerHTML=matches.length?matches.map(l=>`<a href="${l.href}" target="_blank" rel="noopener" class="search-result" data-search-result><span>${l.icon}</span><div><strong>${l.name}</strong><small>${l.tag}</small></div><b>↗</b></a>`).join(''):'<p class="no-search">No labs found. Try another keyword.</p>';results.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeSearch))}
+document.getElementById('search-toggle').addEventListener('click',showSearch);document.getElementById('search-close').addEventListener('click',closeSearch);globalInput.addEventListener('input',e=>searchResults(e.target.value));overlay.addEventListener('click',e=>{if(e.target===overlay)closeSearch()});addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();showSearch()}});
+document.getElementById('year').textContent=new Date().getFullYear();
